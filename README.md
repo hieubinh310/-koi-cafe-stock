@@ -45,3 +45,4 @@ Mặc định khi chưa cấu hình Supabase, website chạy **chế độ demo*
 
 ## Lưu ý trước khi dùng thật
 Đây là **bản khởi đầu để chạy thử**, chưa phải hệ thống production đã kiểm thử. Schema hiện tại dùng tồn kho dùng chung để minh họa; để vận hành 3 chi nhánh độc lập, cần hoàn thiện tồn theo từng chi nhánh (`branch_item_stock`) và chính sách RLS theo vai trò/chi nhánh. Cần kiểm thử quyền truy cập, backup, quy trình khóa kỳ kiểm kho và đối soát trước khi nhập dữ liệu thật. Không đưa service-role key lên frontend.
+Cloudflare rebuild
