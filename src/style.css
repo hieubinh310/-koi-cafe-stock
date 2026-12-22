@@ -143,3 +143,33 @@ a:hover {
     min-height: 40px;
   }
 }
+
+/* KOI KAFE - FIX LOGO SIZE */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-logo {
+  display: block;
+  width: 48px !important;
+  height: 48px !important;
+  max-width: 48px !important;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.login-logo {
+  display: block;
+  width: 90px;
+  height: 90px;
+  object-fit: contain;
+  margin: 0 auto 16px;
+}
+
+/* Không để logo tràn ra ngoài */
+.brand img,
+.login-card img {
+  max-width: 100%;
+}
