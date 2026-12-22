@@ -310,7 +310,7 @@ function App() {
 
   if (!demo && !user) return (
     <main className="login"><form className="login-card" onSubmit={signIn}>
-      <div className="logo">CS</div><h1>Café Stock</h1><p>Đăng nhập hệ thống quản lý KOI KAFÉ</p>
+      <img className="logo-image login-logo" src="/koi-kafe-logo.png" alt="KOI KAFÉ" /><h1>KOI KAFÉ</h1><p>Đăng nhập hệ thống quản lý KOI KAFÉ</p>
       <label>Email<input type="email" required value={loginEmail} onChange={e => setLoginEmail(e.target.value)} /></label>
       <label>Mật khẩu<input type="password" required value={loginPass} onChange={e => setLoginPass(e.target.value)} /></label>
       <button className="primary full">Đăng nhập</button><small>Liên hệ quản trị viên để được cấp tài khoản.</small>
@@ -320,7 +320,7 @@ function App() {
 
   return <div className="app">
     <aside className={`sidebar ${mobile ? "open" : ""}`}>
-      <div className="brand"><div className="logo">CS</div><div><b>Café Stock</b><small>KOI KAFÉ · OPERATIONS</small></div>
+      <div className="brand"><img className="logo-image brand-logo" src="/koi-kafe-logo.png" alt="KOI KAFÉ" /><div><b>KOI KAFÉ</b><small>QUẢN LÝ VẬN HÀNH</small></div>
         <button className="mobile-close" onClick={() => setMobile(false)}><X /></button></div>
       <div className="nav-label">QUẢN LÝ</div>
       {nav.map(([id, label, Icon]) => <button key={id} className={`nav-item ${tab === id ? "active" : ""}`}
@@ -332,7 +332,7 @@ function App() {
 
     <main className="main">
       <header><button className="menu-btn" onClick={() => setMobile(true)}><Menu /></button>
-        <div><h2>{nav.find(n => n[0] === tab)?.[1] || "Café Stock"}</h2><p>Quản lý kho và vận hành cửa hàng</p></div>
+        <div><h2>{nav.find(n => n[0] === tab)?.[1] || "KOI KAFÉ"}</h2><p>Quản lý kho và vận hành cửa hàng</p></div>
         <div className="header-right">
           <select value={branchId} disabled={!isOwner} onChange={e => setBranchId(e.target.value)}>
             {isOwner && <option value="all">Tất cả chi nhánh</option>}
@@ -422,7 +422,7 @@ function App() {
         <div className="stats"><Stat icon={Package} label="Mặt hàng" value={visibleItems.length} /><Stat icon={ClipboardList} label="Lượt kiểm" value={counts.length} /><Stat icon={ArrowDownUp} label="Giao dịch" value={moves.length} /><Stat icon={AlertTriangle} label="Cần bổ sung" value={lowStock.length} warn /></div>
         <div className="panel"><div className="panel-head"><div><h3>Báo cáo Excel</h3><p>Gồm tồn kho, lịch sử kiểm, nhập xuất và các module vận hành.</p></div></div></div>
       </>}
-      <footer>Café Stock · KOI KAFÉ · 06:00–22:30 · {new Date().getFullYear()}</footer>
+      <footer>KOI KAFÉ · QUẢN LÝ VẬN HÀNH · 06:00–22:30 · {new Date().getFullYear()}</footer>
     </main>
   </div>;
 }
