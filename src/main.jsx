@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { supabase, hasSupabase } from "./supabase";
 import "./style.css";
+import "./brand-overrides.css";
 
 const BRANCH_NAMES = ["CN Bảo Bình", "CN Bảo Hoà", "CN Long Giao"];
 const money = n => new Intl.NumberFormat("vi-VN").format(Number(n || 0));
@@ -310,7 +311,7 @@ function App() {
 
   if (!demo && !user) return (
     <main className="login"><form className="login-card" onSubmit={signIn}>
-      <img className="logo-image login-logo" src="/koi-kafe-logo.png" alt="KOI KAFÉ" /><h1>KOI KAFÉ</h1><p>Đăng nhập hệ thống quản lý KOI KAFÉ</p>
+      <img className="login-logo" src="/koi-kafe-logo.png" alt="KOI KAFÉ" /><h1>KOI KAFÉ</h1><p>Quản lý vận hành cửa hàng</p>
       <label>Email<input type="email" required value={loginEmail} onChange={e => setLoginEmail(e.target.value)} /></label>
       <label>Mật khẩu<input type="password" required value={loginPass} onChange={e => setLoginPass(e.target.value)} /></label>
       <button className="primary full">Đăng nhập</button><small>Liên hệ quản trị viên để được cấp tài khoản.</small>
@@ -320,7 +321,7 @@ function App() {
 
   return <div className="app">
     <aside className={`sidebar ${mobile ? "open" : ""}`}>
-      <div className="brand"><img className="logo-image brand-logo" src="/koi-kafe-logo.png" alt="KOI KAFÉ" /><div><b>KOI KAFÉ</b><small>QUẢN LÝ VẬN HÀNH</small></div>
+      <div className="brand"><img className="brand-logo" src="/koi-kafe-logo.png" alt="KOI KAFÉ" /><div><b>KOI KAFÉ</b><small>QUẢN LÝ VẬN HÀNH</small></div>
         <button className="mobile-close" onClick={() => setMobile(false)}><X /></button></div>
       <div className="nav-label">QUẢN LÝ</div>
       {nav.map(([id, label, Icon]) => <button key={id} className={`nav-item ${tab === id ? "active" : ""}`}
@@ -422,7 +423,7 @@ function App() {
         <div className="stats"><Stat icon={Package} label="Mặt hàng" value={visibleItems.length} /><Stat icon={ClipboardList} label="Lượt kiểm" value={counts.length} /><Stat icon={ArrowDownUp} label="Giao dịch" value={moves.length} /><Stat icon={AlertTriangle} label="Cần bổ sung" value={lowStock.length} warn /></div>
         <div className="panel"><div className="panel-head"><div><h3>Báo cáo Excel</h3><p>Gồm tồn kho, lịch sử kiểm, nhập xuất và các module vận hành.</p></div></div></div>
       </>}
-      <footer>KOI KAFÉ · QUẢN LÝ VẬN HÀNH · 06:00–22:30 · {new Date().getFullYear()}</footer>
+      <footer>KOI KAFÉ · Quản lý vận hành · 06:00–22:30 · {new Date().getFullYear()}</footer>
     </main>
   </div>;
 }
