@@ -95,10 +95,14 @@ function App() {
   const [moveForm, setMoveForm] = useState({ item_id: "", type: "in", quantity: "", note: "" });
   const [countForm, setCountForm] = useState({});
   const [moduleForm, setModuleForm] = useState({});
+  const [openGroups, setOpenGroups] = useState({ kho: true, ca: true, lich: true });
+  const [reportFrom, setReportFrom] = useState("");
+  const [reportTo, setReportTo] = useState("");
 
   const isOwner = profile?.role === "owner";
   const isManager = profile?.role === "manager";
   const canManage = isOwner || isManager;
+  const canExport = isOwner || isManager;
   const selectedBranch = branches.find(b => b.id === branchId);
   const branchLabel = branchId === "all" ? "Tất cả chi nhánh" : selectedBranch?.name || "Chưa chọn chi nhánh";
   const canOperate = !demo && !!user && !!profile && branchId !== "all";
@@ -277,41 +281,47 @@ function App() {
     if (error) return notify(error.message);
     notify("Đã cập nhật trạng thái yêu cầu."); loadData();
   }
-  function exportExcel() {
+  function exportReport(kind) {
+    if (!canExport) return notify("Chỉ Admin và Manager được xuất Excel.");
+    const inRange = (value) => {
+      if (!value) return true;
+      const d = String(value).slice(0, 10);
+      return (!reportFrom || d >= reportFrom) && (!reportTo || d <= reportTo);
+    };
     const wb = XLSX.utils.book_new();
-    const stockData = visibleItems.map(i => ({
-      "Mặt hàng": i.name, "Danh mục": i.category, "Đơn vị": i.unit,
-      "Tồn": i.stock, "Tồn tối thiểu": i.min_stock, "Chi nhánh": branchLabel
-    }));
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(stockData), "Ton kho");
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(counts.map(c => ({
-      "Mặt hàng": c.inventory_items?.name, "Chi nhánh": c.branches?.name,
-      "Tồn hệ thống": c.system_qty, "Thực tế": c.actual_qty, "Chênh lệch": c.difference,
-      "Thời gian": c.created_at
-    }))), "Kiem kho");
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(moves.map(m => ({
-      "Mặt hàng": m.inventory_items?.name, "Chi nhánh": m.branches?.name,
-      "Loại": m.type, "Số lượng": m.quantity, "Ghi chú": m.note, "Thời gian": m.created_at
-    }))), "Nhap xuat");
-    Object.entries(MODULES).forEach(([key, cfg]) => {
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(moduleRows[key] || []), cfg.title.slice(0, 28));
-    });
-    XLSX.writeFile(wb, `cafe-stock-${today()}.xlsx`);
+    const append = (name, rows) => XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), name.slice(0, 31));
+    if (kind === "kho") {
+      append("Ton kho", visibleItems.map(i => ({ "Mặt hàng": i.name, "Danh mục": i.category, "Đơn vị": i.unit, "Tồn": i.stock, "Tồn tối thiểu": i.min_stock, "Chi nhánh": branchLabel })));
+      append("Kiem kho", counts.filter(c => inRange(c.created_at)).map(c => ({ "Mặt hàng": c.inventory_items?.name, "Chi nhánh": c.branches?.name, "Tồn hệ thống": c.system_qty, "Thực tế": c.actual_qty, "Chênh lệch": c.difference, "Thời gian": c.created_at })));
+      append("Nhap xuat", moves.filter(m => inRange(m.created_at)).map(m => ({ "Mặt hàng": m.inventory_items?.name, "Chi nhánh": m.branches?.name, "Loại": m.type, "Số lượng": m.quantity, "Ghi chú": m.note, "Thời gian": m.created_at })));
+    } else if (kind === "ca") {
+      append("Bao cao ca", (moduleRows.sales || []).filter(r => inRange(r.report_date)).map(r => ({ "Ngày": r.report_date, "Chi nhánh": r.branch_id, "Ca": r.shift_name, "Doanh thu": r.revenue, "Số đơn": r.order_count, "Ghi chú": r.note })));
+      append("Chi phi", (moduleRows.expenses || []).filter(r => inRange(r.expense_date)).map(r => ({ "Ngày": r.expense_date, "Ca": r.shift_name, "Nội dung": r.description, "Số tiền": r.amount, "Ghi chú": r.receipt_note })));
+      append("Loi sai pham", (moduleRows.violations || []).filter(r => inRange(r.violation_date)).map(r => ({ "Ngày": r.violation_date, "Nhân viên": r.employee_id, "Nhóm lỗi": r.category, "Mô tả": r.description, "Mức độ": r.severity })));
+    } else if (kind === "lich") {
+      append("Lich lam", (moduleRows.schedules || []).filter(r => inRange(r.work_date)).map(r => ({ "Nhân viên": r.employee_id, "Ngày": r.work_date, "Bắt đầu": r.start_time, "Kết thúc": r.end_time, "Ghi chú": r.note })));
+      append("Cham cong", (moduleRows.attendance || []).filter(r => inRange(r.work_date)).map(r => ({ "Nhân viên": r.employee_id, "Ngày": r.work_date, "Giờ vào": r.check_in, "Giờ ra": r.check_out, "Ghi chú": r.note })));
+      append("Xin nghi", (moduleRows.leaves || []).filter(r => inRange(r.start_date)).map(r => ({ "Nhân viên": r.employee_id, "Từ ngày": r.start_date, "Đến ngày": r.end_date, "Lý do": r.reason, "Trạng thái": r.status })));
+      append("Xin lich", (moduleRows.shiftRequests || []).filter(r => inRange(r.requested_date)).map(r => ({ "Nhân viên": r.employee_id, "Loại": r.request_type, "Ngày": r.requested_date, "Bắt đầu": r.requested_start, "Kết thúc": r.requested_end, "Lý do": r.reason, "Trạng thái": r.status })));
+      append("Ung luong", (moduleRows.advances || []).map(r => ({ "Nhân viên": r.employee_id, "Số tiền": r.amount, "Lý do": r.reason, "Trạng thái": r.status, "Thời gian": r.created_at })));
+    }
+    XLSX.writeFile(wb, `koi-kafe-bao-cao-${kind}-${today()}.xlsx`);
   }
 
   const nav = [
-    ["overview", "Tổng quan", LayoutDashboard], ["inventory", "Danh mục kho", Package],
-    ["count", "Kiểm kho", ClipboardList], ["movement", "Nhập – xuất", ArrowDownUp],
-    ["sales", MODULES.sales.title, FileSpreadsheet], ["schedules", MODULES.schedules.title, CalendarDays],
-    ["attendance", MODULES.attendance.title, Clock3], ["expenses", MODULES.expenses.title, Wallet],
-    ["advances", MODULES.advances.title, Wallet], ["leaves", MODULES.leaves.title, CalendarOff],
-    ["shiftRequests", MODULES.shiftRequests.title, CalendarDays], ["violations", MODULES.violations.title, ShieldAlert],
-    ["reports", "Báo cáo & Excel", FileSpreadsheet]
+    ["overview", "Tổng quan", LayoutDashboard],
+    ["inventory", "Danh mục kho", Package], ["count", "Kiểm kho", ClipboardList], ["movement", "Nhập – xuất", ArrowDownUp],
+    ["sales", "Báo cáo ca làm", FileSpreadsheet], ["schedules", "Lịch làm việc", CalendarDays],
+    ["attendance", "Chấm công", Clock3], ["advances", "Yêu cầu ứng lương", Wallet],
+    ["leaves", "Yêu cầu xin nghỉ", CalendarOff], ["shiftRequests", "Yêu cầu lịch làm", CalendarDays],
+    ["expenses", "Chi phí trong ca", Wallet], ["violations", "Lỗi / sai phạm", ShieldAlert]
   ];
+  const reportNav = [["report-kho", "Báo cáo kho"], ["report-ca", "Báo cáo ca làm"], ["report-lich", "Báo cáo lịch làm việc"]];
+  const go = id => { setTab(id); setShowForm(false); setMobile(false); };
 
   if (!demo && !user) return (
     <main className="login"><form className="login-card" onSubmit={signIn}>
-      <img className="login-logo" src="/koi-kafe-logo.png" alt="KOI KAFÉ" /><h1>KOI KAFÉ</h1><p>Quản lý vận hành cửa hàng</p>
+      <img className="logo-image login-logo" src="/koi-kafe-logo.png" alt="KOI KAFÉ" /><h1>KOI KAFÉ</h1><p>Đăng nhập hệ thống quản lý KOI KAFÉ</p>
       <label>Email<input type="email" required value={loginEmail} onChange={e => setLoginEmail(e.target.value)} /></label>
       <label>Mật khẩu<input type="password" required value={loginPass} onChange={e => setLoginPass(e.target.value)} /></label>
       <button className="primary full">Đăng nhập</button><small>Liên hệ quản trị viên để được cấp tài khoản.</small>
@@ -321,11 +331,18 @@ function App() {
 
   return <div className="app">
     <aside className={`sidebar ${mobile ? "open" : ""}`}>
-      <div className="brand"><img className="brand-logo" src="/koi-kafe-logo.png" alt="KOI KAFÉ" /><div><b>KOI KAFÉ</b><small>QUẢN LÝ VẬN HÀNH</small></div>
+      <div className="brand"><img className="logo-image brand-logo" src="/koi-kafe-logo.png" alt="KOI KAFÉ" /><div><b>KOI KAFÉ</b><small>QUẢN LÝ VẬN HÀNH</small></div>
         <button className="mobile-close" onClick={() => setMobile(false)}><X /></button></div>
       <div className="nav-label">QUẢN LÝ</div>
-      {nav.map(([id, label, Icon]) => <button key={id} className={`nav-item ${tab === id ? "active" : ""}`}
-        onClick={() => { setTab(id); setShowForm(false); setMobile(false); }}><Icon size={18} />{label}</button>)}
+      <button className={`nav-item ${tab === "overview" ? "active" : ""}`} onClick={() => go("overview")}><LayoutDashboard size={18}/>Tổng quan</button>
+      <button className="nav-group" onClick={() => setOpenGroups(v => ({...v, kho: !v.kho}))}><Package size={18}/>KHO <span>{openGroups.kho ? "−" : "+"}</span></button>
+      {openGroups.kho && nav.filter(([id]) => ["inventory","count","movement"].includes(id)).map(([id,label,Icon]) => <button key={id} className={`nav-item nav-sub ${tab === id ? "active" : ""}`} onClick={() => go(id)}><Icon size={17}/>{label}</button>)}
+      <button className="nav-group" onClick={() => setOpenGroups(v => ({...v, ca: !v.ca}))}><FileSpreadsheet size={18}/>BÁO CÁO CA LÀM <span>{openGroups.ca ? "−" : "+"}</span></button>
+      {openGroups.ca && nav.filter(([id]) => ["sales","expenses","violations"].includes(id)).map(([id,label,Icon]) => <button key={id} className={`nav-item nav-sub ${tab === id ? "active" : ""}`} onClick={() => go(id)}><Icon size={17}/>{label}</button>)}
+      <button className="nav-group" onClick={() => setOpenGroups(v => ({...v, lich: !v.lich}))}><CalendarDays size={18}/>LỊCH LÀM VIỆC <span>{openGroups.lich ? "−" : "+"}</span></button>
+      {openGroups.lich && nav.filter(([id]) => ["schedules","attendance","shiftRequests","leaves","advances"].includes(id)).map(([id,label,Icon]) => <button key={id} className={`nav-item nav-sub ${tab === id ? "active" : ""}`} onClick={() => go(id)}><Icon size={17}/>{label}</button>)}
+      <div className="nav-label">BÁO CÁO & EXCEL</div>
+      {reportNav.map(([id,label]) => <button key={id} className={`nav-item nav-sub ${tab === id ? "active" : ""}`} onClick={() => go(id)}><FileSpreadsheet size={17}/>{label}</button>)}
       <div className="sidebar-bottom"><div className="user-mini"><div className="avatar">NV</div>
         <div><b>{user?.email || "Chế độ xem thử"}</b><small>{profile?.role || "Demo"}</small></div></div>
         {!demo && <button className="nav-item" onClick={signOut}><LogOut size={18} />Đăng xuất</button>}</div>
@@ -418,12 +435,21 @@ function App() {
           canManage={canManage} onReview={(row, status) => reviewRequest(tab, row, status)} /></div>
       </>}
 
-      {tab === "reports" && <>
-        <PageTitle title="Báo cáo & xuất Excel" desc="Xuất dữ liệu hiện có thành một tệp Excel." action={<button className="primary" onClick={exportExcel}><FileSpreadsheet size={17} /> Xuất Excel</button>} />
-        <div className="stats"><Stat icon={Package} label="Mặt hàng" value={visibleItems.length} /><Stat icon={ClipboardList} label="Lượt kiểm" value={counts.length} /><Stat icon={ArrowDownUp} label="Giao dịch" value={moves.length} /><Stat icon={AlertTriangle} label="Cần bổ sung" value={lowStock.length} warn /></div>
-        <div className="panel"><div className="panel-head"><div><h3>Báo cáo Excel</h3><p>Gồm tồn kho, lịch sử kiểm, nhập xuất và các module vận hành.</p></div></div></div>
+      {(tab === "reports" || tab.startsWith("report-")) && <>
+        <PageTitle title={tab === "report-kho" ? "Báo cáo kho" : tab === "report-ca" ? "Báo cáo ca làm" : tab === "report-lich" ? "Báo cáo lịch làm việc" : "Báo cáo & Excel"}
+          desc={`Báo cáo riêng theo danh mục · ${branchLabel}`} action={canExport && tab !== "reports" ? <button className="primary" onClick={() => exportReport(tab.replace("report-", ""))}><FileSpreadsheet size={17}/> Xuất Excel</button> : null}/>
+        <div className="panel report-filters"><div className="form-grid">
+          <label>Từ ngày<input type="date" value={reportFrom} onChange={e => setReportFrom(e.target.value)}/></label>
+          <label>Đến ngày<input type="date" value={reportTo} onChange={e => setReportTo(e.target.value)}/></label>
+        </div>{!canExport && <p className="muted">Tài khoản Staff chỉ được xem báo cáo, không có quyền xuất Excel.</p>}</div>
+        {tab === "reports" ? <div className="report-cards">
+          {reportNav.map(([id,label]) => <button className="panel report-card" key={id} onClick={() => go(id)}><FileSpreadsheet size={22}/><b>{label}</b><span>Mở báo cáo riêng →</span></button>)}
+        </div> : null}
+        {tab === "report-kho" && <><div className="panel"><h3>Tồn kho hiện tại</h3><StockTable rows={visibleItems}/></div><div className="panel"><h3>Lịch sử kiểm kho</h3><History rows={counts.filter(c => (!reportFrom || String(c.created_at).slice(0,10) >= reportFrom) && (!reportTo || String(c.created_at).slice(0,10) <= reportTo))}/></div><div className="panel"><h3>Nhập – xuất kho</h3><MovementTable rows={moves.filter(m => (!reportFrom || String(m.created_at).slice(0,10) >= reportFrom) && (!reportTo || String(m.created_at).slice(0,10) <= reportTo))}/></div></>}
+        {tab === "report-ca" && <><div className="panel"><h3>Doanh thu theo ca</h3><DataTable rows={(moduleRows.sales||[]).filter(r => (!reportFrom || r.report_date >= reportFrom) && (!reportTo || r.report_date <= reportTo))} columns={MODULES.sales.columns}/></div><div className="panel"><h3>Chi phí trong ca</h3><DataTable rows={(moduleRows.expenses||[]).filter(r => (!reportFrom || r.expense_date >= reportFrom) && (!reportTo || r.expense_date <= reportTo))} columns={MODULES.expenses.columns}/></div><div className="panel"><h3>Lỗi / sai phạm</h3><DataTable rows={(moduleRows.violations||[]).filter(r => (!reportFrom || r.violation_date >= reportFrom) && (!reportTo || r.violation_date <= reportTo))} columns={MODULES.violations.columns}/></div></>}
+        {tab === "report-lich" && <><div className="panel"><h3>Lịch làm việc</h3><DataTable rows={(moduleRows.schedules||[]).filter(r => (!reportFrom || r.work_date >= reportFrom) && (!reportTo || r.work_date <= reportTo))} columns={MODULES.schedules.columns}/></div><div className="panel"><h3>Chấm công</h3><DataTable rows={(moduleRows.attendance||[]).filter(r => (!reportFrom || r.work_date >= reportFrom) && (!reportTo || r.work_date <= reportTo))} columns={MODULES.attendance.columns}/></div><div className="panel"><h3>Yêu cầu nghỉ, đổi lịch và ứng lương</h3><DataTable rows={[...(moduleRows.leaves||[]),...(moduleRows.shiftRequests||[]),...(moduleRows.advances||[])]} columns={["employee_id","status","created_at"]} request canManage={false}/></div></>}
       </>}
-      <footer>KOI KAFÉ · Quản lý vận hành · 06:00–22:30 · {new Date().getFullYear()}</footer>
+      <footer>KOI KAFÉ · QUẢN LÝ VẬN HÀNH · 06:00–22:30 · {new Date().getFullYear()}</footer>
     </main>
   </div>;
 }
