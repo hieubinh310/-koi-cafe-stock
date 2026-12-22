@@ -3,3 +3,143 @@
 @media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.add-form{grid-template-columns:repeat(2,1fr)}.main{padding:0 22px}}
 @media(max-width:700px){.sidebar{transform:translateX(-100%);transition:.2s}.sidebar.open{transform:translateX(0)}.mobile-close{display:block;margin-left:auto;background:none;border:0;color:white}.main{margin-left:0;padding:0 14px}header{height:72px;gap:10px}.menu-btn{display:block;border:0;background:none;color:#365545;padding:5px}.header-right{gap:5px}.header-right select{max-width:118px;padding:8px 6px}.online{display:none}.welcome,.page-title{align-items:flex-start;gap:12px;flex-direction:column}.welcome h1,.page-title h1{font-size:22px}.stats{gap:9px}.stat{padding:12px;gap:9px}.stat-icon{width:34px;height:34px}.stat strong{font-size:19px}.stat span,.stat small{font-size:9px}.panel{padding:12px}.add-form,.form-grid{grid-template-columns:1fr 1fr}.demo-banner{font-size:10px}.primary{font-size:11px;padding:10px 12px}}
 @media(max-width:390px){.stats{grid-template-columns:1fr 1fr}.add-form,.form-grid{grid-template-columns:1fr}.header-right select{max-width:105px}}
+
+/* =====================================
+   KOI KAFÉ - BRAND IDENTITY
+   Primary: #860106
+   ===================================== */
+
+:root {
+  --koi-red: #860106;
+  --koi-red-dark: #5f0004;
+  --koi-red-light: #f7e8e8;
+  --koi-cream: #fbf7f0;
+  --koi-white: #ffffff;
+  --koi-text: #302525;
+  --koi-muted: #8b7d78;
+  --koi-border: #eadfda;
+  --koi-shadow: 0 4px 18px rgba(80, 20, 20, 0.07);
+}
+
+/* Nền tổng thể */
+html, body {
+  background: var(--koi-cream);
+  color: var(--koi-text);
+  font-family: "Be Vietnam Pro", Arial, sans-serif;
+}
+
+/* Thanh cuộn */
+* {
+  scrollbar-color: #c99a9b var(--koi-cream);
+}
+
+/* Tiêu đề */
+h1, h2, h3, h4 {
+  color: var(--koi-red-dark);
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+/* Nút bấm */
+button {
+  border-radius: 10px;
+  font-family: inherit;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+button:hover {
+  filter: brightness(0.94);
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+/* Nút chính */
+button[type="submit"],
+.btn-primary,
+.primary-button {
+  background: var(--koi-red);
+  color: var(--koi-white);
+  border: 1px solid var(--koi-red);
+}
+
+/* Ô nhập liệu */
+input, select, textarea {
+  background: var(--koi-white);
+  color: var(--koi-text);
+  border: 1px solid var(--koi-border);
+  border-radius: 9px;
+  font-family: inherit;
+  outline: none;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--koi-red);
+  box-shadow: 0 0 0 3px rgba(134, 1, 6, 0.10);
+}
+
+/* Thẻ nội dung */
+.card, .panel, .stat-card {
+  background: var(--koi-white);
+  border: 1px solid var(--koi-border);
+  border-radius: 14px;
+  box-shadow: var(--koi-shadow);
+}
+
+/* Bảng dữ liệu */
+table {
+  border-collapse: collapse;
+  width: 100%;
+  background: var(--koi-white);
+}
+
+thead {
+  background: var(--koi-red);
+  color: var(--koi-white);
+}
+
+th, td {
+  padding: 12px;
+  border-bottom: 1px solid var(--koi-border);
+  text-align: left;
+}
+
+tbody tr:hover {
+  background: var(--koi-red-light);
+}
+
+/* Liên kết */
+a {
+  color: var(--koi-red);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--koi-red-dark);
+}
+
+/* Nhãn trạng thái */
+.badge, .status {
+  border-radius: 20px;
+  font-weight: 600;
+}
+
+/* Giao diện điện thoại */
+@media (max-width: 768px) {
+  .card, .panel, .stat-card {
+    border-radius: 12px;
+  }
+
+  th, td {
+    padding: 9px;
+    font-size: 13px;
+  }
+
+  button {
+    min-height: 40px;
+  }
+}
