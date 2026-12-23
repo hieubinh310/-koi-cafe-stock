@@ -61,7 +61,7 @@ The migration in `supabase/migrations/20261223_koi_operations_additions.sql` is 
 - File `supabase/migrations/20261223_koi_operations_followup.sql` bổ sung 4 thành phần đối soát doanh thu, tiền két, tiền đổi lẻ, AC tự tính, bảng lịch sử mức lương theo ngày hiệu lực và quy tắc khóa sửa dữ liệu ca/chi phí sau Chủ nhật.
 - Chỉ chạy file này sau migration chính và sau khi xác nhận schema/policy đang chạy trên Supabase khớp với dự án. Không chạy nếu migration chính chưa được kiểm tra trên bản sao lưu.
 - Bốn khoản doanh thu dùng tên trung tính `revenue_part_1` đến `revenue_part_4`; cần thống nhất nhãn nghiệp vụ trước khi đổi nhãn trên giao diện.
-
+zzzz
 ## Bản mới nhất
 Xem `BAN-GIAO.md` (thứ tự SQL, triển khai, phần còn thiếu). Thông tin "chế độ demo" và "bản khởi đầu" phía trên đã cũ.
 
