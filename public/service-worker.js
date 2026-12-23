@@ -4,7 +4,7 @@ const CACHE_NAME = "koi-kafe-v1";
 const APP_FILES = [
   "/",
   "/manifest.json",
-  "/logo.png"
+  "/koi-kafe-logo.png"
 ];
 
 self.addEventListener("install", (event) => {
