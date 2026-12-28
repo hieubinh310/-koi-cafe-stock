@@ -19,3 +19,4 @@ input:focus,select:focus,textarea:focus{border-color:var(--koi-red)!important;bo
 .backdrop{display:none}
 @media(max-width:768px){.backdrop{display:block;position:fixed;inset:0;background:#0006;z-index:999}input,select{font-size:16px!important;min-height:44px}button{min-height:44px}}
 .main header{padding-top:env(safe-area-inset-top)}
+@media(max-width:700px){.header-right select{min-width:130px;max-width:150px}.form-grid{grid-template-columns:1fr!important}.form-grid label,.form-grid input,.form-grid select{min-width:0;width:100%}}

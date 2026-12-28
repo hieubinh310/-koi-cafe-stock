@@ -13,7 +13,7 @@ const F = ({ label, type = "text", value, set, options, ...p }) => <label>{label
   <input type={type} value={value ?? ""} onChange={e => set(e.target.value)} {...p} />}</label>;
 const Table = ({ head, rows }) => <div className="table-wrap"><table><thead><tr>{head.map(h => <th key={h}>{h}</th>)}</tr></thead><tbody>{rows.length ? rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>) : <tr><td className="empty" colSpan={head.length}>Chưa có dữ liệu.</td></tr>}</tbody></table></div>;
 
-export function Schedule({ branchId, people, user, canManage, notify }) {
+export function Schedule({ branches, setBranchId, branchId, people, user, canManage, notify }) {
   const [week, setWeek] = useState(monday(now())), [shifts, setShifts] = useState([]), [avail, setAvail] = useState([]), [f, setF] = useState({}), [a, setA] = useState({});
   const days = Array.from({ length: 7 }, (_, i) => addDays(week, i));
   const staff = people.filter(p => p.branch_id === branchId && p.active !== false);
@@ -26,7 +26,7 @@ export function Schedule({ branchId, people, user, canManage, notify }) {
   }
   useEffect(() => { load(); }, [week, branchId]);
   const run = async req => { const { error } = await req; notify(error ? error.message : "Đã lưu."); load(); };
-  if (branchId === "all") return <div className="panel empty">Chọn một chi nhánh để xem lịch.</div>;
+  if (branchId === "all") return <div className="panel"><h3>Chọn chi nhánh để xem lịch</h3>{branches.map(b => <p key={b.id}><button className="primary full" onClick={() => setBranchId(b.id)}>{b.name}</button></p>)}</div>;
   const nm = id => people.find(p => p.id === id)?.full_name || id.slice(0, 6);
   const warns = [];
   days.forEach(d => SLOTS.forEach(s => {
@@ -58,6 +58,7 @@ export function Schedule({ branchId, people, user, canManage, notify }) {
   const set = (o, s) => k => ({ value: o[k], set: v => s({ ...o, [k]: v }), required: true });
   const A = set(a, setA), S = set(f, setF);
   return <>
+    {canManage && <div className="panel"><F label="Chi nhánh" options={branches.map(b => [b.id, b.name])} value={branchId} set={v => v && setBranchId(v)} disabled={branches.length < 2} /></div>}
     <div className="panel"><F label="Tuần (chọn một ngày)" type="date" value={week} set={v => v && setWeek(monday(v))} /></div>
     <form className="panel" onSubmit={e => { e.preventDefault(); run(supabase.from("availability").insert({ ...a, branch_id: branchId, employee_id: user.id })); }}>
       <h3>Đăng ký giờ rảnh của tôi</h3><div className="form-grid"><F label="Ngày" type="date" {...A("work_date")} /><F label="Từ" type="time" {...A("from_time")} /><F label="Đến" type="time" {...A("to_time")} /></div><button className="primary">Đăng ký</button></form>

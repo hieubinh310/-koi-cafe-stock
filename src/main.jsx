@@ -352,7 +352,7 @@ function App() {
     ["inventory", "Danh mục kho", Package], ["count", "Kiểm kho", ClipboardList], ["movement", "Nhập – xuất", ArrowDownUp],
     ["sales", "Báo cáo ca làm", FileSpreadsheet], ["schedules", "Lịch làm việc", CalendarDays],
     ["attendance", "Chấm công", Clock3], ["advances", "Yêu cầu ứng lương", Wallet],
-    ["shiftRequests", "Phiếu điều chỉnh ca", CalendarDays], ["availability", "Đăng ký lịch rảnh", CalendarDays], ["payroll", "Tính lương", Wallet],
+    ["shiftRequests", "Phiếu điều chỉnh ca", CalendarDays], ["payroll", "Tính lương", Wallet],
     ["expenses", "Chi phí trong ca", Wallet], ["violations", "Lỗi / sai phạm", ShieldAlert]
   ];
   const reportNav = [["report-kho", "Báo cáo kho"], ["report-ca", "Báo cáo ca làm"], ["report-lich", "Báo cáo lịch làm việc"]];
@@ -380,7 +380,7 @@ function App() {
       <button className="nav-group" onClick={() => setOpenGroups(v => ({...v, ca: !v.ca}))}><FileSpreadsheet size={18}/>BÁO CÁO CA LÀM <span>{openGroups.ca ? "−" : "+"}</span></button>
       {openGroups.ca && nav.filter(([id]) => ["sales","expenses","violations"].includes(id)).map(([id,label,Icon]) => <button key={id} className={`nav-item nav-sub ${tab === id ? "active" : ""}`} onClick={() => go(id)}><Icon size={17}/>{label}</button>)}
       <button className="nav-group" onClick={() => setOpenGroups(v => ({...v, lich: !v.lich}))}><CalendarDays size={18}/>LỊCH LÀM VIỆC <span>{openGroups.lich ? "−" : "+"}</span></button>
-      {openGroups.lich && nav.filter(([id]) => ["schedules","attendance","shiftRequests","availability","advances","payroll"].includes(id)).map(([id,label,Icon]) => <button key={id} className={`nav-item nav-sub ${tab === id ? "active" : ""}`} onClick={() => go(id)}><Icon size={17}/>{label}</button>)}
+      {openGroups.lich && nav.filter(([id]) => ["schedules","attendance","shiftRequests","advances","payroll"].includes(id)).map(([id,label,Icon]) => <button key={id} className={`nav-item nav-sub ${tab === id ? "active" : ""}`} onClick={() => go(id)}><Icon size={17}/>{label}</button>)}
       {[["attreport","Báo cáo giờ công",true],["transfers","Chuyển kho",canManage],["employees","Nhân viên & tài khoản",canManage]].filter(x => x[2]).map(([id,label]) => <button key={id} className={`nav-item ${tab === id ? "active" : ""}`} onClick={() => go(id)}><Users size={17}/>{label}</button>)}
       <div className="nav-label">BÁO CÁO & EXCEL</div>
       {reportNav.map(([id,label]) => <button key={id} className={`nav-item nav-sub ${tab === id ? "active" : ""}`} onClick={() => go(id)}><FileSpreadsheet size={17}/>{label}</button>)}
@@ -458,7 +458,7 @@ function App() {
         <div className="panel"><div className="panel-head"><h3>Lịch sử giao dịch</h3></div><MovementTable rows={moves} /></div>
       </>}
 
-      {tab === "schedules" && <Schedule branchId={branchId} people={people} user={user} canManage={canManage} notify={notify} />}
+      {tab === "schedules" && <Schedule branches={branches} setBranchId={setBranchId} branchId={branchId} people={people} user={user} canManage={canManage} notify={notify} />}
       {tab === "employees" && canManage && <Employees people={people} branches={branches} isOwner={isOwner} notify={notify} reload={loadData} onExport={() => exportOne("nhanvien")} />}
       {tab === "transfers" && canManage && <Transfers branchId={branchId} branches={branches} items={items} notify={notify} reload={loadData} />}
       {tab === "attreport" && <AttendanceReport branchId={branchId} branches={branches} people={people} notify={notify} />}
@@ -502,7 +502,7 @@ function App() {
         {tab === "report-kho" && <><div className="panel"><h3>Tồn kho hiện tại</h3><StockTable rows={visibleItems}/></div><div className="panel"><h3>Lịch sử kiểm kho</h3><History rows={counts.filter(c => (!reportFrom || String(c.created_at).slice(0,10) >= reportFrom) && (!reportTo || String(c.created_at).slice(0,10) <= reportTo))}/></div><div className="panel"><h3>Nhập – xuất kho</h3><MovementTable rows={moves.filter(m => (!reportFrom || String(m.created_at).slice(0,10) >= reportFrom) && (!reportTo || String(m.created_at).slice(0,10) <= reportTo))}/></div></>}
         {tab === "report-ca" && <><div className="panel"><label>Tổng hợp theo<select value={groupBy} onChange={e => setGroupBy(e.target.value)}>{[["day","Ngày"],["week","Tuần"],["month","Tháng"],["branch","Chi nhánh"],["person","Người lập"],["shift","Ca"]].map(([v,l]) => <option key={v} value={v}>{l}</option>)}</select></label>
           <DataTable rows={summarize((moduleRows.sales||[]).filter(r => (!reportFrom || r.report_date >= reportFrom) && (!reportTo || r.report_date <= reportTo)), groupBy).map(t => ({ ...t, key: groupBy === "branch" ? branches.find(b => b.id === t.key)?.name : groupBy === "person" ? NAMES[t.key] : t.key }))} columns={["key","revenue",...PARTS,"order_count","average_check","diff"]}/></div><div className="panel"><h3>Doanh thu theo ca</h3><DataTable rows={(moduleRows.sales||[]).filter(r => (!reportFrom || r.report_date >= reportFrom) && (!reportTo || r.report_date <= reportTo))} columns={MODULES.sales.columns}/></div><div className="panel"><h3>Chi phí trong ca</h3><DataTable rows={(moduleRows.expenses||[]).filter(r => (!reportFrom || r.expense_date >= reportFrom) && (!reportTo || r.expense_date <= reportTo))} columns={MODULES.expenses.columns}/></div><div className="panel"><h3>Lỗi / sai phạm</h3><DataTable rows={(moduleRows.violations||[]).filter(r => (!reportFrom || r.violation_date >= reportFrom) && (!reportTo || r.violation_date <= reportTo))} columns={MODULES.violations.columns}/></div></>}
-        {tab === "report-lich" && <><div className="panel"><h3>Lịch làm việc</h3><DataTable rows={(moduleRows.schedules||[]).filter(r => (!reportFrom || r.work_date >= reportFrom) && (!reportTo || r.work_date <= reportTo))} columns={MODULES.schedules.columns}/></div><div className="panel"><h3>Chấm công</h3><DataTable rows={(moduleRows.attendance||[]).filter(r => (!reportFrom || r.work_date >= reportFrom) && (!reportTo || r.work_date <= reportTo))} columns={MODULES.attendance.columns}/></div><div className="panel"><h3>Điều chỉnh ca và ứng lương</h3><DataTable rows={[...(moduleRows.shiftRequests||[]),...(moduleRows.advances||[])]} columns={["employee_id","status","created_at"]} request canManage={false}/></div></>}
+        {tab === "report-lich" && <div className="panel">Chọn khoảng ngày rồi bấm “Excel Lịch làm” hoặc “Excel Chấm công”.</div>}
       </>}
       <footer>KOI KAFÉ · QUẢN LÝ VẬN HÀNH · 06:00–22:30 · {new Date().getFullYear()}</footer>
     </main>
